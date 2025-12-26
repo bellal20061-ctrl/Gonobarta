@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>গণবার্তা</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Noto Sans Bengali', sans-serif; }
+        :root { --primary: #004d24; --dark-green: #002b11; --bright: #00c853; }
+        body { background: #f0f4f1; color: #1a1a1a; overflow-x: hidden; }
+
+        /* Header */
+        .header { background: var(--dark-green); padding: 12px 5%; border-bottom: 4px solid var(--bright); position: sticky; top: 0; z-index: 1000; display: flex; justify-content: space-between; align-items: center; }
+        .logo h1 { font-size: 24px; color: #fff; cursor: pointer; }
+        .logo h1 span { color: var(--bright); }
+        .menu-btn { color: white; font-size: 24px; cursor: pointer; }
+
+        /* Sidebar Drawer */
+        .sidebar { position: fixed; top: 0; left: -300px; width: 280px; height: 100%; background: var(--dark-green); color: white; z-index: 2000; transition: 0.4s ease-in-out; padding: 25px; box-shadow: 5px 0 15px rgba(0,0,0,0.3); }
+        .sidebar.active { left: 0; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; z-index: 1500; }
+        .overlay.active { display: block; }
+        .close-sidebar { text-align: right; font-size: 24px; cursor: pointer; margin-bottom: 20px; color: var(--bright); }
+        
+        .dev-card { background: var(--primary); padding: 15px; border-radius: 10px; margin-bottom: 20px; border-left: 4px solid var(--bright); }
+        .neutral-msg { font-size: 14px; line-height: 1.6; color: #ddd; margin-top: 20px; text-align: justify; }
+
+        /* Breaking News */
+        .breaking-news { background: var(--primary); color: white; padding: 10px 5%; overflow: hidden; white-space: nowrap; display: flex; align-items: center; }
+        .breaking-label { background: var(--bright); color: #000; padding: 2px 10px; font-weight: bold; border-radius: 4px; margin-right: 15px; z-index: 5; font-size: 13px; }
+        .breaking-text { display: inline-block; animation: marquee 12s linear infinite; font-weight: 500; }
+        @keyframes marquee { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+
+        /* Navigation */
+        .nav-bar { background: var(--primary); overflow-x: auto; white-space: nowrap; display: flex; padding: 8px 5%; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .nav-bar a { color: #fff; text-decoration: none; padding: 8px 18px; border-radius: 20px; font-size: 14px; opacity: 0.8; transition: 0.3s; }
+        .nav-bar a.active { background: var(--bright); color: #000; opacity: 1; font-weight: bold; }
+
+        /* News Cards */
+        .container { padding: 15px 5%; max-width: 1100px; margin: 0 auto; min-height: 75vh; }
+        .news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .news-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.08); cursor: pointer; border: 1px solid #eee; transition: 0.3s; }
+        .news-card:hover { transform: translateY(-3px); }
+        
+        /* ছবি না কাটার জন্য বিশেষ পরিবর্তন */
+        .news-img-box { width: 100%; height: 220px; background: #e0e0e0; display: flex; align-items: center; justify-content: center; }
+        .news-img-box img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+        
+        .news-body { padding: 15px; background: #fff; }
+        .news-title { font-size: 17px; font-weight: 700; line-height: 1.5; color: #111; }
+
+        /* Single Page Detail */
+        .s-img-box { width: 100%; background: #f0f0f0; border-radius: 10px; margin: 15px 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .s-img-box img { max-width: 100%; height: auto; object-fit: contain; }
+        .s-content { font-size: 18px; line-height: 1.9; color: #333; white-space: pre-wrap; margin-top: 15px; text-align: justify; }
+        .copy-link-btn { background: var(--primary); color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; margin-top: 25px; display: inline-flex; align-items: center; gap: 8px; font-weight: bold; transition: 0.3s; }
+        .copy-link-btn:active { transform: scale(0.95); }
+
+        /* Footer */
+        .footer { background: var(--dark-green); color: white; padding: 40px 5%; text-align: center; border-top: 5px solid var(--bright); }
+        .social-box { display: flex; justify-content: center; gap: 40px; margin-bottom: 25px; }
+        .social-item { color: white; text-decoration: none; font-size: 14px; }
+        .social-item i { font-size: 32px; display: block; margin-bottom: 8px; color: var(--bright); }
+        .copyright { font-size: 13px; opacity: 0.6; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); letter-spacing: 0.5px; }
+
+        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #1a1a1a; color: white; padding: 12px 25px; border-radius: 30px; display: none; z-index: 3000; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+    </style>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-app.js";
+        import { getFirestore, collection, getDocs, query, where, orderBy, doc, getDoc } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCZLsdDyMRC14jVc8qwNi3eQjCMJ-XYVBs",
+            authDomain: "gonobarta-2316d.firebaseapp.com",
+            projectId: "gonobarta-2316d",
+            storageBucket: "gonobarta-2316d.firebasestorage.app",
+            messagingSenderId: "36418721158",
+            appId: "1:36418721158:web:52fa8306c23ceaae688807",
+            measurementId: "G-LRWC50M3Y1"
+        };
+        const app = initializeApp(firebaseConfig);
+        window.db = getFirestore(app);
+        window.api = { collection, getDocs, query, where, orderBy, doc, getDoc };
+    </script>
+</head>
+<body>
+
+    <header class="header">
+        <div class="logo" onclick="location.href=location.pathname"><h1>গণ<span>বার্তা</span></h1></div>
+        <div class="menu-btn" onclick="toggleSidebar(true)"><i class="fas fa-bars"></i></div>
+    </header>
+
+    <div class="overlay" id="overlay" onclick="toggleSidebar(false)"></div>
+    <div class="sidebar" id="sidebar">
+        <div class="close-sidebar" onclick="toggleSidebar(false)"><i class="fas fa-times"></i></div>
+        <div class="dev-card">
+            <h4 style="color:var(--bright)">👨‍💻 Developer Info</h4>
+            <p style="font-size: 14px; margin-top:8px;">Name: Bellal Hasan</p>
+        </div>
+        <div class="neutral-msg">
+            ⚠️ <b>রাজনৈতিক নিরপেক্ষতা:</b><br>
+            গণবার্তা একটি সম্পূর্ণ নিরপেক্ষ সংবাদ মাধ্যম। আমরা কোনো বিশেষ রাজনৈতিক দলের অনুসারী নই। প্রতিটি সংবাদের সত্যতা যাচাই করে নিরপেক্ষভাবে জনসমক্ষে প্রকাশ করাই আমাদের মূল লক্ষ্য।
+        </div>
+        <div style="background:#004d24; padding:15px; border-radius:8px; margin-top:25px; font-size:13px; font-style:italic; line-height:1.5; border-left: 3px solid var(--bright);">
+            💡 "জ্ঞানের আলোয় আলোকিত হোক সমাজ। সত্য জানুন, সুশিক্ষিত সমাজ গড়ুন।"
+        </div>
+    </div>
+
+    <div class="breaking-news">
+        <span class="breaking-label">হেডলাইন</span>
+        <span class="breaking-text" id="h-text">সংবাদ লোড হচ্ছে...</span>
+    </div>
+
+    <div class="nav-bar" id="nav">
+        <a href="#" class="active" data-cat="all">হোম</a>
+        <a href="#" data-cat="জাতীয়">জাতীয়</a>
+        <a href="#" data-cat="রাজনীতি">রাজনীতি</a>
+        <a href="#" data-cat="সারাদেশ">সারাদেশ</a>
+        <a href="#" data-cat="খেলা">খেলা</a>
+        <a href="#" data-cat="বিনোদন">বিনোদন</a>
+    </div>
+
+    <div class="container" id="content-area">
+        <div id="grid-view" class="news-grid"></div>
+        <div id="single-view" style="display:none"></div>
+    </div>
+
+    <footer class="footer">
+        <div class="social-box">
+            <a href="https://facebook.com" target="_blank" class="social-item"><i class="fab fa-facebook"></i>Follow us</a>
+            <a href="https://youtube.com" target="_blank" class="social-item"><i class="fab fa-youtube"></i>Watch now</a>
+        </div>
+        <p class="copyright">© copyright by গণবার্তা - ২০২৫</p>
+    </footer>
+
+    <div class="toast" id="toast">লিঙ্ক কপি হয়েছে!</div>
+
+    <script>
+        const fallbackImg = "https://via.placeholder.com/400x250?text=Gonobarta+News";
+
+        function toggleSidebar(open) {
+            document.getElementById('sidebar').classList.toggle('active', open);
+            document.getElementById('overlay').classList.toggle('active', open);
+        }
+
+        async function loadNews(cat = 'all') {
+            const grid = document.getElementById('grid-view');
+            grid.innerHTML = "<div style='grid-column:1/-1;text-align:center;padding:50px;'>সংবাদ লোড হচ্ছে...</div>";
+            
+            let q;
+            const ref = window.api.collection(window.db, 'news');
+            if(cat === 'all') q = window.api.query(ref, window.api.orderBy('timestamp', 'desc'));
+            else q = window.api.query(ref, window.api.where('category', '==', cat));
+
+            try {
+                const snap = await window.api.getDocs(q);
+                grid.innerHTML = snap.empty ? "<div style='grid-column:1/-1;text-align:center;padding:50px;'>কোন সংবাদ পাওয়া যায়নি।</div>" : "";
+                
+                let list = [];
+                snap.forEach(d => list.push({id: d.id, ...d.data()}));
+                if(cat !== 'all') list.sort((a,b) => b.timestamp - a.timestamp);
+
+                list.forEach(data => {
+                    const card = document.createElement('div');
+                    card.className = 'news-card';
+                    card.onclick = () => showDetail(data.id, data);
+                    card.innerHTML = `
+                        <div class="news-img-box">
+                            <img src="${data.image || fallbackImg}" onerror="this.src='${fallbackImg}'">
+                        </div>
+                        <div class="news-body">
+                            <small style="color:var(--primary); font-weight:bold; text-transform:uppercase;">${data.category}</small>
+                            <div class="news-title">${data.title}</div>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            } catch (e) { console.error(e); }
+        }
+
+        function showDetail(id, data) {
+            document.getElementById('grid-view').style.display = 'none';
+            const single = document.getElementById('single-view');
+            single.style.display = 'block';
+            window.scrollTo(0,0);
+
+            const newsLink = `${window.location.origin}${window.location.pathname}?newsId=${id}`;
+
+            single.innerHTML = `
+                <button onclick="location.href=location.pathname" style="background:none; border:1px solid #999; padding:6px 18px; border-radius:20px; cursor:pointer; font-weight:bold; color:#555;"><i class="fas fa-arrow-left"></i> ফিরে যান</button>
+                <h2 style="margin:20px 0 15px; color:var(--dark-green); font-size:24px; line-height:1.4;">${data.title}</h2>
+                <div class="s-img-box">
+                    <img src="${data.image || fallbackImg}" onerror="this.src='${fallbackImg}'">
+                </div>
+                <div class="s-content">${data.content}</div>
+                <button class="copy-link-btn" onclick="copyURL('${newsLink}')"><i class="fas fa-link"></i> লিঙ্ক কপি করুন</button>
+            `;
+        }
+
+        function copyURL(url) {
+            navigator.clipboard.writeText(url).then(() => {
+                const t = document.getElementById('toast');
+                t.style.display = 'block';
+                setTimeout(() => t.style.display = 'none', 2000);
+            });
+        }
+
+        window.onload = async () => {
+            const params = new URLSearchParams(window.location.search);
+            const newsId = params.get('newsId');
+            if(newsId) {
+                const docSnap = await window.api.getDoc(window.api.doc(window.db, 'news', newsId));
+                if(docSnap.exists()) showDetail(newsId, docSnap.data());
+            } else {
+                loadNews();
+            }
+
+            const hSnap = await window.api.getDocs(window.api.query(window.api.collection(window.db, 'settings'), window.api.where('type', '==', 'breaking_news')));
+            if(!hSnap.empty) document.getElementById('h-text').textContent = hSnap.docs[0].data().content;
+        };
+
+        document.querySelectorAll('#nav a').forEach(a => {
+            a.onclick = (e) => {
+                e.preventDefault();
+                document.querySelectorAll('#nav a').forEach(el => el.classList.remove('active'));
+                a.classList.add('active');
+                loadNews(a.dataset.cat);
+            };
+        });
+    </script>
+</body>
+</html>
